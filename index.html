@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Android App Store</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+/* Reset and base styles */
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,Helvetica,sans-serif;background:#f4f4f4;color:#333;line-height:1.6;}
+header{background:#4CAF50;color:#fff;padding:1rem;}
+header h1{font-size:1.5rem;}
+nav{margin-top:0.5rem;}
+nav ul{display:flex;flex-wrap:wrap;list-style:none;}
+nav li{margin-right:1rem;}
+nav a{color:#fff;text-decoration:none;font-weight:bold;}
+main{padding:1rem;}
+section{margin-bottom:2rem;}
+h2{margin-bottom:0.5rem;font-size:1.25rem;}
+.app-grid{display:grid;grid-template-columns:1fr;gap:1rem;}
+@media(min-width:600px){.app-grid{grid-template-columns:1fr 1fr;}}
+@media(min-width:900px){.app-grid{grid-template-columns:1fr 1fr 1fr;}}
+article{background:#fff;padding:1rem;border-radius:5px;box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+article img{width:64px;height:64px;display:block;margin-bottom:0.5rem;}
+form{background:#fff;padding:1rem;border-radius:5px;box-shadow:0 2px 4px rgba(0,0,0,0.1);}
+form label{display:block;margin-top:0.5rem;font-weight:bold;}
+form input[type="text"],form input[type="file"]{width:100%;padding:0.5rem;margin-top:0.25rem;}
+form button{margin-top:1rem;padding:0.5rem 1rem;background:#4CAF50;color:#fff;border:none;border-radius:3px;cursor:pointer;}
+form button:hover{background:#45a049;}
+#iconPreview{margin-top:0.5rem;width:64px;height:64px;border:1px solid #ccc;border-radius:5px;}
+#successMessage{color:#4CAF50;margin-top:1rem;}
+</style>
+</head>
+<body>
+<header>
+<h1>Android App Store</h1>
+<nav role="navigation">
+<ul>
+<li><a href="#home">Home</a></li>
+<li><a href="#search">Search</a></li>
+<li><a href="#dashboard">Dashboard</a></li>
+</ul>
+</nav>
+</header>
+<main>
+<section id="home">
+<h2>Published Apps</h2>
+<div id="homeApps" class="app-grid"></div>
+</section>
+<section id="search">
+<h2>Search Apps</h2>
+<input type="search" id="searchInput" placeholder="Search by app name" aria-label="Search apps">
+<div id="searchResults" class="app-grid"></div>
+</section>
+<section id="dashboard">
+<h2>Publish a New App</h2>
+<form id="publishForm" novalidate>
+<label for="appName">App Name</label>
+<input type="text" id="appName" name="appName" required aria-required="true">
+<label for="apkFile">APK File</label>
+<input type="file" id="apkFile" name="apkFile" accept=".apk" required aria-required="true">
+<label for="iconFile">App Icon</label>
+<input type="file" id="iconFile" name="iconFile" accept="image/*" required aria-required="true">
+<img id="iconPreview" alt="Icon preview" style="display:none;">
+<button type="submit">Publish</button>
+<div id="successMessage" aria-live="polite"></div>
+</form>
+</section>
+</main>
+<script>
+const apps = [
+{ name: 'ChatApp', description: 'A chat app', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjNENhZjUwIi8+PC9zdmc+' },
+{ name: 'GameZone', description: 'A gaming hub', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjM0ZGNzAwIi8+PC9zdmc+' },
+{ name: 'PhotoEditor', description: 'Edit your photos', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjRkYwMDAwIi8+PC9zdmc+' },
+{ name: 'WeatherNow', description: 'Latest weather updates', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjMDA0RkZGIi8+PC9zdmc+' },
+{ name: 'FitnessTracker', description: 'Track your fitness', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+' },
+{ name: 'MusicStream', description: 'Stream music', icon: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiBmaWxsPSIjRkZGRkZGIi8+PC9zdmc+' }
+];
+
+function renderApps(container, appList) {
+container.innerHTML = '';
+appList.forEach(app => {
+const article = document.createElement('article');
+article.innerHTML = `
+<img src="${app.icon}" alt="${app.name} icon">
+<h3>${app.name}</h3>
+<p>${app.description}</p>
+`;
+container.appendChild(article);
+});
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+const homeApps = document.getElementById('homeApps');
+const searchResults = document.getElementById('searchResults');
+renderApps(homeApps, apps);
+renderApps(searchResults, apps);
+
+const searchInput = document.getElementById('searchInput');
+searchInput.addEventListener('input', () => {
+const query = searchInput.value.toLowerCase();
+const filtered = apps.filter(app => app.name.toLowerCase().includes(query));
+renderApps(searchResults, filtered);
+});
+
+const iconFile = document.getElementById('iconFile');
+const iconPreview = document.getElementById('iconPreview');
+iconFile.addEventListener('change', () => {
+const file = iconFile.files[0];
+if (file) {
+const reader = new FileReader();
+reader.onload = e => {
+iconPreview.src = e.target.result;
+iconPreview.style.display = 'block';
+};
+reader.readAsDataURL(file);
+}
+});
+
+const publishForm = document.getElementById('publishForm');
+const successMessage = document.getElementById('successMessage');
+publishForm.addEventListener('submit', e => {
+e.preventDefault();
+successMessage.textContent = 'App published successfully!';
+publishForm.reset();
+iconPreview.style.display = 'none';
+});
+});
+</script>
+</body>
+</html>
